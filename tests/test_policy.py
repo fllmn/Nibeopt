@@ -1,6 +1,6 @@
 """The policy: what may be written, and what a hold means."""
 
-import nibeopt_core as core
+import core
 
 
 def plan_stub(**overrides):

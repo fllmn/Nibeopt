@@ -2,7 +2,7 @@
 
 import pytest
 
-import nibeopt_core as core
+import core
 
 
 def test_the_menu_number_is_read_out_of_row_four():

@@ -2,26 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "nibeopt setup",
+        "title": "nibeopt — entity mapping",
         "description": "Map the entities nibeopt reads and writes.",
         "data": {
           "name": "Name",
           "price_entity": "Price sensor (Nordpool, with raw_today/raw_tomorrow attributes)",
           "room_entity": "Room temperature sensor",
           "outdoor_entity": "Outdoor temperature sensor",
-          "weather_entity": "Weather entity (for forecast)",
+          "outdoor_fallback_entity": "Outdoor fallback sensor (optional)",
+          "weather_entity": "Weather entity for forecast (optional)",
           "emulation_switch": "Display emulation switch",
           "polled_entity": "Display polled binary sensor",
           "screen_row_entity": "Display screen row sensor (row 4)",
           "knob_entity": "Display knob number",
           "compressor_entity": "Compressor running binary sensor",
-          "write_script": "Curve write script",
-          "tank_row_entity": "Display tank value row sensor (row 2, optional)",
-          "menu_row_entity": "Display menu row sensor (row 4, optional)",
+          "write_script": "Curve write script (script.vvm300_set_heat_curve_displace)",
+          "tank_row_entity": "Display tank value row sensor — row 2 (optional)",
+          "menu_row_entity": "Display menu row sensor — row 4 (optional)"
+        }
+      },
+      "parameters": {
+        "title": "nibeopt — parameters",
+        "description": "Set the model and comfort parameters. These can be changed later from the integration's options.",
+        "data": {
           "electric_kw": "Electric draw while compressor runs (kW)",
           "target_c": "Target room temperature (°C)",
           "temp_min_c": "Coldest allowed room temperature (°C)",
-          "temp_max_c": "Warmest allowed room temperature (°C)"
+          "temp_max_c": "Warmest allowed room temperature (°C)",
+          "tank_start_c": "DHW charge start temperature (°C)",
+          "room_capacity_kwh_per_k": "Room thermal capacity (kWh/K)",
+          "envelope_kw_per_k": "Envelope heat loss (kW/K)",
+          "radiator_kw_per_k": "Radiator output (kW/K)",
+          "radiator_exponent": "Radiator exponent",
+          "cop_carnot_fraction": "COP Carnot fraction"
         }
       }
     },
@@ -33,11 +46,32 @@
     "step": {
       "init": {
         "title": "nibeopt options",
+        "description": "All tunable parameters. Changes apply on the next tick.",
         "data": {
-          "electric_kw": "Electric draw while compressor runs (kW)",
           "target_c": "Target room temperature (°C)",
-          "temp_min_c": "Coldest allowed room temperature (°C)",
-          "temp_max_c": "Warmest allowed room temperature (°C)"
+          "temp_min_c": "Coldest allowed (°C)",
+          "temp_max_c": "Warmest allowed (°C)",
+          "preheat_allowance": "Preheat allowance (K)",
+          "weight_target": "Target weight (SEK/K/h)",
+          "room_capacity_kwh_per_k": "Room capacity (kWh/K)",
+          "envelope_kw_per_k": "Envelope loss (kW/K)",
+          "radiator_kw_per_k": "Radiator output (kW/K)",
+          "radiator_exponent": "Radiator exponent",
+          "cop_carnot_fraction": "COP Carnot fraction",
+          "move_penalty": "Move penalty (SEK)",
+          "start_penalty": "Start penalty (SEK)",
+          "flow_lag_min": "Flow lag (min)",
+          "coast_lead_min": "Coast lead (min)",
+          "coast_max_drop_k": "Coast max drop (K)",
+          "hold_bias_gain": "Hold bias gain",
+          "hold_bias_limit": "Hold bias limit (steps)",
+          "hold_bias_deadband_c": "Hold bias deadband (K)",
+          "max_room_age_s": "Max room age (s)",
+          "min_price_coverage_h": "Min price coverage (h)",
+          "min_dwell_min": "Min dwell (min)",
+          "min_move_gain_sek": "Min move gain (SEK)",
+          "electric_kw": "Electric draw (kW)",
+          "tank_start_c": "DHW charge start (°C)"
         }
       }
     }

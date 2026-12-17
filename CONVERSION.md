@@ -77,8 +77,43 @@ integration. Pattern map:
 - [x] All core.* call signatures verified against the core module
 - [x] All 136 core tests still pass
 
-### Phase 3 — Polish
-- [ ] Port/adapt tests for the integration layer
-- [ ] Rewrite README for the native integration
-- [ ] Remove pyscript-specific files (pyscript/, ha/, old tests)
-- [ ] GitHub repo creation + first release
+### Phase 3 — Polish (done)
+- [x] Config flow: two-step (entities + parameters), comprehensive options flow
+- [x] README rewritten for the native integration
+- [x] Removed pyscript-specific files (pyscript/, ha/, root nibeopt_core.py,
+      test_pyscript_subset.py)
+- [x] Tests updated to import from the integration package (127 tests pass)
+- [x] Makefile and pyproject.toml updated
+- [x] strings.json and translations/en.json updated for two-step config flow
+- [ ] GitHub repo creation + first release (user action required)
+
+## Final structure
+
+```
+nibeopt/
+├── hacs.json                      # HACS manifest
+├── README.md                      # User documentation
+├── CONVERSION.md                  # This file
+├── LICENSE                        # MIT
+├── Makefile                       # make test / make check / make lint
+├── pyproject.toml                 # uv/pytest config
+├── custom_components/
+│   └── nibeopt/
+│       ├── __init__.py            # Setup, unload, service registration
+│       ├── manifest.json          # Integration manifest
+│       ├── const.py               # Constants and defaults
+│       ├── config_flow.py         # Two-step config flow + options
+│       ├── coordinator.py         # Full tick: plan, decide, write, measure
+│       ├── core.py                # Pure Python decision core (unchanged)
+│       ├── sensor.py              # 14 sensor entities
+│       ├── binary_sensor.py       # Holding binary sensor
+│       ├── select.py              # Mode selector
+│       ├── number.py              # 4 temperature/charge helpers
+│       ├── services.yaml          # Service definitions
+│       ├── strings.json           # Config flow strings
+│       └── translations/
+│           └── en.json            # UI translations
+├── tests/                         # 127 core tests
+├── docs/adr/                      # 22 architecture decision records
+└── GLOSSARY.md                    # Nibe bus vocabulary (reference)
+```

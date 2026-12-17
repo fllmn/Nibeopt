@@ -8,7 +8,7 @@ measurement turned into a test.
 
 import pytest
 
-import nibeopt_core as core
+import core
 
 
 def test_default_range_is_the_pumps_full_range():

@@ -6,7 +6,7 @@ which disagree leaves a usable plan rather than an exception or a house with no
 heat at all.
 """
 
-import nibeopt_core as core
+import core
 
 
 def test_the_defaults_are_the_geometry_that_used_to_be_hard_coded():

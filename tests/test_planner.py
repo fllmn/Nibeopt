@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-import nibeopt_core as core
+import core
 
 INTERVAL = 0.25
 

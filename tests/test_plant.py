@@ -2,7 +2,7 @@
 
 import pytest
 
-import nibeopt_core as core
+import core
 
 
 def test_cop_falls_with_a_hotter_flow_and_a_colder_outdoor():

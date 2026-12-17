@@ -9,7 +9,7 @@ something.
 """
 
 import pytest
-import nibeopt_core as core
+import core
 
 
 def test_runtime_is_counted_only_while_the_compressor_runs():

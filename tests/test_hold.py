@@ -9,7 +9,7 @@ how deep a coast may go.
 
 import pytest
 
-import nibeopt_core as core
+import core
 
 
 def test_the_hold_settles_the_house_on_the_target():
