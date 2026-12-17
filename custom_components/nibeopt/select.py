@@ -1,0 +1,47 @@
+"""Select platform for nibeopt — the operating mode."""
+
+from __future__ import annotations
+
+from homeassistant.components.select import SelectEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import DOMAIN, MODES
+from .coordinator import NibeoptCoordinator
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up the nibeopt mode select."""
+    coordinator: NibeoptCoordinator = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities([NibeoptModeSelect(coordinator, entry)])
+
+
+class NibeoptModeSelect(CoordinatorEntity, SelectEntity):
+    """The operating mode: off / shadow / advise / act."""
+
+    _attr_has_entity_name = True
+    _attr_name = "mode"
+    _attr_icon = "mdi:heat-pump-outline"
+    _attr_options = MODES
+
+    def __init__(self, coordinator: NibeoptCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator)
+        self._entry = entry
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, entry.entry_id)},
+            "name": "nibeopt",
+        }
+
+    @property
+    def current_option(self) -> str:
+        return self.coordinator.mode
+
+    async def async_select_option(self, option: str) -> None:
+        """Change the mode."""
+        await self.coordinator.async_set_mode(option)

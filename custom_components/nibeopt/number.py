@@ -1,0 +1,92 @@
+"""Number platform for nibeopt — the comfort temperature helpers."""
+
+from __future__ import annotations
+
+from homeassistant.components.number import NumberEntity, NumberMode
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import (
+    DEFAULT_TARGET_C,
+    DEFAULT_TEMP_MAX_C,
+    DEFAULT_TEMP_MIN_C,
+    DOMAIN,
+)
+from .coordinator import NibeoptCoordinator
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up nibeopt number entities."""
+    coordinator: NibeoptCoordinator = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities(
+        [
+            NibeoptTargetNumber(coordinator, entry),
+            NibeoptTempMinNumber(coordinator, entry),
+            NibeoptTempMaxNumber(coordinator, entry),
+        ]
+    )
+
+
+class NibeoptBaseNumber(CoordinatorEntity, NumberEntity):
+    """Base class for nibeopt number entities."""
+
+    _attr_has_entity_name = True
+    _attr_mode = NumberMode.SLIDER
+    _attr_native_unit_of_measurement = "°C"
+    _attr_native_step = 0.5
+
+    def __init__(self, coordinator: NibeoptCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator)
+        self._entry = entry
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, entry.entry_id)},
+            "name": "nibeopt",
+        }
+
+    @property
+    def native_value(self) -> float:
+        return float(self.coordinator.config.get(self._config_key, self._default))
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Update the config value."""
+        self.coordinator.config[self._config_key] = value
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+
+class NibeoptTargetNumber(NibeoptBaseNumber):
+    """The temperature to hold."""
+
+    _attr_name = "target"
+    _attr_icon = "mdi:thermometer"
+    _attr_native_min_value = 15.0
+    _attr_native_max_value = 25.0
+    _config_key = "target_c"
+    _default = DEFAULT_TARGET_C
+
+
+class NibeoptTempMinNumber(NibeoptBaseNumber):
+    """The coldest the house may get."""
+
+    _attr_name = "temp_min"
+    _attr_icon = "mdi:thermometer-low"
+    _attr_native_min_value = 14.0
+    _attr_native_max_value = 24.0
+    _config_key = "temp_min_c"
+    _default = DEFAULT_TEMP_MIN_C
+
+
+class NibeoptTempMaxNumber(NibeoptBaseNumber):
+    """The warmest the house may get."""
+
+    _attr_name = "temp_max"
+    _attr_icon = "mdi:thermometer-high"
+    _attr_native_min_value = 16.0
+    _attr_native_max_value = 26.0
+    _config_key = "temp_max_c"
+    _default = DEFAULT_TEMP_MAX_C

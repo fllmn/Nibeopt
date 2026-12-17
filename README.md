@@ -1,5 +1,13 @@
 # nibeopt — price-aware control for a Nibe VVM300
 
+> **Status: being converted from a pyscript app to a native HA integration.**
+> The repo was split from [Nibemote](https://github.com/fllmn/Nibemote) with full
+> history. The `custom_components/nibeopt/` directory contains the in-progress
+> native integration (installable via HACS). The original pyscript app lives in
+> `pyscript/` and the pure-Python core in `nibeopt_core.py` (also copied to
+> `custom_components/nibeopt/core.py`). See [CONVERSION.md](CONVERSION.md) for
+> the pattern map and phased plan.
+
 Status: implemented, measured, and running in `act` on the machine since
 2026-12-01. The knob's geometry was measured on the pump, the planner produces a
 feasible 24 h plan from live prices and forecast, and it writes the plan's first

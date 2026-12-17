@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "nibeopt setup",
+        "description": "Map the entities nibeopt reads and writes.",
+        "data": {
+          "name": "Name",
+          "price_entity": "Price sensor (Nordpool, with raw_today/raw_tomorrow attributes)",
+          "room_entity": "Room temperature sensor",
+          "outdoor_entity": "Outdoor temperature sensor",
+          "weather_entity": "Weather entity (for forecast)",
+          "emulation_switch": "Display emulation switch",
+          "polled_entity": "Display polled binary sensor",
+          "screen_row_entity": "Display screen row sensor (row 4)",
+          "knob_entity": "Display knob number",
+          "compressor_entity": "Compressor running binary sensor",
+          "write_script": "Curve write script",
+          "tank_row_entity": "Display tank value row sensor (row 2, optional)",
+          "menu_row_entity": "Display menu row sensor (row 4, optional)",
+          "electric_kw": "Electric draw while compressor runs (kW)",
+          "target_c": "Target room temperature (°C)",
+          "temp_min_c": "Coldest allowed room temperature (°C)",
+          "temp_max_c": "Warmest allowed room temperature (°C)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "nibeopt is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "nibeopt options",
+        "data": {
+          "electric_kw": "Electric draw while compressor runs (kW)",
+          "target_c": "Target room temperature (°C)",
+          "temp_min_c": "Coldest allowed room temperature (°C)",
+          "temp_max_c": "Warmest allowed room temperature (°C)"
+        }
+      }
+    }
+  }
+}
