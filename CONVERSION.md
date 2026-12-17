@@ -58,20 +58,24 @@ integration. Pattern map:
 - [x] `strings.json`
 - [x] All files parse; core verified standalone; 136 tests pass
 
-### Phase 2 — Full conversion
-- [ ] Coordinator: price series parsing, weather forecast, outdoor interpolation
-- [ ] Coordinator: health checks, echo/override detection, decide() integration
-- [ ] Coordinator: write path (script call with guards)
-- [ ] Coordinator: arbitrage (day + 24h rolling, compressor transitions)
-- [ ] Coordinator: tank/DHW reading and forecast
-- [ ] Coordinator: stretch tracking, hold-bias learning
-- [ ] Coordinator: probe service
-- [ ] Coordinator: persistence (Store for state, file for arb ledger)
-- [ ] All ~20 sensor entities with full attributes
-- [ ] State-change listeners (price, mode, temperatures, compressor, panel)
-- [ ] Services: `nibeopt_run`, `nibeopt_probe` + `services.yaml`
-- [ ] Config flow: complete (all entity pickers, model parameters)
-- [ ] `translations/en.json`
+### Phase 2 — Full conversion (done)
+- [x] Coordinator: price series parsing, weather forecast, outdoor interpolation
+- [x] Coordinator: health checks, echo/override detection, decide() integration
+- [x] Coordinator: write path (script call with curve_step)
+- [x] Coordinator: arbitrage (day + 24h rolling, compressor transitions)
+- [x] Coordinator: tank/DHW reading and forecast
+- [x] Coordinator: stretch tracking, hold-bias learning
+- [x] Coordinator: probe service
+- [x] Coordinator: persistence (Store for state, file for arb ledger)
+- [x] All 14 sensor entities with full attributes
+- [x] Binary sensor: holding
+- [x] Select: mode (off/shadow/advise/act)
+- [x] Number: target, temp_min, temp_max, dhw_charge_start
+- [x] State-change listeners (compressor, price, panel) + minute tick
+- [x] Services: `nibeopt.run`, `nibeopt.probe` + `services.yaml`
+- [x] `translations/en.json`
+- [x] All core.* call signatures verified against the core module
+- [x] All 136 core tests still pass
 
 ### Phase 3 — Polish
 - [ ] Port/adapt tests for the integration layer

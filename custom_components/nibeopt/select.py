@@ -23,7 +23,13 @@ async def async_setup_entry(
 
 
 class NibeoptModeSelect(CoordinatorEntity, SelectEntity):
-    """The operating mode: off / shadow / advise / act."""
+    """The operating mode: off / shadow / advise / act.
+
+    off     nothing is written and no advisories are raised
+    shadow  plan is published, nothing is written (default after restart)
+    advise  as shadow, with the offset it would have written advertised
+    act     the plan's first offset is written to the knob
+    """
 
     _attr_has_entity_name = True
     _attr_name = "mode"
@@ -36,6 +42,8 @@ class NibeoptModeSelect(CoordinatorEntity, SelectEntity):
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",
+            "manufacturer": "fllmn",
+            "model": "VVM300 curve optimizer",
         }
 
     @property
@@ -43,5 +51,5 @@ class NibeoptModeSelect(CoordinatorEntity, SelectEntity):
         return self.coordinator.mode
 
     async def async_select_option(self, option: str) -> None:
-        """Change the mode."""
+        """Change the mode. Applies immediately, not at the next tick."""
         await self.coordinator.async_set_mode(option)

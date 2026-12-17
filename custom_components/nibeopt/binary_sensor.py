@@ -39,18 +39,17 @@ class NibeoptHoldingBinarySensor(CoordinatorEntity, BinarySensorEntity):
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",
+            "manufacturer": "fllmn",
+            "model": "VVM300 curve optimizer",
         }
 
     @property
     def is_on(self) -> bool:
-        # Holding when mode is not "act" or when there's no plan
-        mode = self.coordinator.data.get("mode", "shadow")
-        has_plan = self.coordinator.data.get("plan") is not None
-        return mode != "act" or not has_plan
+        return self.coordinator.data.get("holding", True)
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict:
         return {
+            "reason": self.coordinator.data.get("hold_reason"),
             "mode": self.coordinator.data.get("mode"),
-            "reason": self.coordinator.data.get("reason", "mode_" + self.coordinator.data.get("mode", "shadow")),
         }

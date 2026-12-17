@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    DEFAULT_TANK_START_C,
     DEFAULT_TARGET_C,
     DEFAULT_TEMP_MAX_C,
     DEFAULT_TEMP_MIN_C,
@@ -29,6 +30,7 @@ async def async_setup_entry(
             NibeoptTargetNumber(coordinator, entry),
             NibeoptTempMinNumber(coordinator, entry),
             NibeoptTempMaxNumber(coordinator, entry),
+            NibeoptDhwChargeStartNumber(coordinator, entry),
         ]
     )
 
@@ -47,6 +49,8 @@ class NibeoptBaseNumber(CoordinatorEntity, NumberEntity):
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",
+            "manufacturer": "fllmn",
+            "model": "VVM300 curve optimizer",
         }
 
     @property
@@ -54,9 +58,10 @@ class NibeoptBaseNumber(CoordinatorEntity, NumberEntity):
         return float(self.coordinator.config.get(self._config_key, self._default))
 
     async def async_set_native_value(self, value: float) -> None:
-        """Update the config value."""
-        self.coordinator.config[self._config_key] = value
-        self.coordinator.async_set_updated_data(self.coordinator.data)
+        """Update the config value and trigger a replan."""
+        self.coordinator.update_config_value(self._config_key, value)
+        # Replan within the throttle window
+        await self.coordinator.async_request_refresh()
 
 
 class NibeoptTargetNumber(NibeoptBaseNumber):
@@ -71,7 +76,7 @@ class NibeoptTargetNumber(NibeoptBaseNumber):
 
 
 class NibeoptTempMinNumber(NibeoptBaseNumber):
-    """The coldest the house may get."""
+    """The coldest the house may get (the floor a coast may reach)."""
 
     _attr_name = "temp_min"
     _attr_icon = "mdi:thermometer-low"
@@ -82,7 +87,7 @@ class NibeoptTempMinNumber(NibeoptBaseNumber):
 
 
 class NibeoptTempMaxNumber(NibeoptBaseNumber):
-    """The warmest the house may get."""
+    """The warmest the house may get (before the preheat allowance)."""
 
     _attr_name = "temp_max"
     _attr_icon = "mdi:thermometer-high"
@@ -90,3 +95,15 @@ class NibeoptTempMaxNumber(NibeoptBaseNumber):
     _attr_native_max_value = 26.0
     _config_key = "temp_max_c"
     _default = DEFAULT_TEMP_MAX_C
+
+
+class NibeoptDhwChargeStartNumber(NibeoptBaseNumber):
+    """The tank temperature at which the machine starts a charge."""
+
+    _attr_name = "dhw_charge_start"
+    _attr_icon = "mdi:water-boiler"
+    _attr_native_min_value = 30.0
+    _attr_native_max_value = 55.0
+    _attr_native_step = 1.0
+    _config_key = "tank_start_c"
+    _default = DEFAULT_TANK_START_C
