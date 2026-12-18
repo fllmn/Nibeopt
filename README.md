@@ -34,7 +34,7 @@ for the pattern map.
 
 1. Add this repository as a custom repository in HACS:
    - HACS → Integrations → ⋮ → Custom repositories
-   - URL: `https://github.com/fllmn/nibeopt`
+   - URL: `https://github.com/fllmn/Nibeopt`
    - Category: `Integration`
 2. Click **Install** on the nibeopt card.
 3. Restart Home Assistant.
