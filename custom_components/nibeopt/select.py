@@ -31,14 +31,15 @@ class NibeoptModeSelect(CoordinatorEntity, SelectEntity):
     act     the plan's first offset is written to the knob
     """
 
-    _attr_has_entity_name = True
-    _attr_name = "mode"
+    _attr_has_entity_name = False
+    _attr_name = "nibeopt mode"
     _attr_icon = "mdi:heat-pump-outline"
     _attr_options = MODES
 
     def __init__(self, coordinator: NibeoptCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_name.replace(' ', '_')}"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",

@@ -38,7 +38,7 @@ async def async_setup_entry(
 class NibeoptBaseNumber(CoordinatorEntity, NumberEntity):
     """Base class for nibeopt number entities."""
 
-    _attr_has_entity_name = True
+    _attr_has_entity_name = False
     _attr_mode = NumberMode.SLIDER
     _attr_native_unit_of_measurement = "°C"
     _attr_native_step = 0.5
@@ -46,6 +46,7 @@ class NibeoptBaseNumber(CoordinatorEntity, NumberEntity):
     def __init__(self, coordinator: NibeoptCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_name.replace(' ', '_')}"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",
@@ -67,7 +68,7 @@ class NibeoptBaseNumber(CoordinatorEntity, NumberEntity):
 class NibeoptTargetNumber(NibeoptBaseNumber):
     """The temperature to hold."""
 
-    _attr_name = "target"
+    _attr_name = "nibeopt target"
     _attr_icon = "mdi:thermometer"
     _attr_native_min_value = 15.0
     _attr_native_max_value = 25.0
@@ -78,7 +79,7 @@ class NibeoptTargetNumber(NibeoptBaseNumber):
 class NibeoptTempMinNumber(NibeoptBaseNumber):
     """The coldest the house may get (the floor a coast may reach)."""
 
-    _attr_name = "temp_min"
+    _attr_name = "nibeopt temp_min"
     _attr_icon = "mdi:thermometer-low"
     _attr_native_min_value = 14.0
     _attr_native_max_value = 24.0
@@ -89,7 +90,7 @@ class NibeoptTempMinNumber(NibeoptBaseNumber):
 class NibeoptTempMaxNumber(NibeoptBaseNumber):
     """The warmest the house may get (before the preheat allowance)."""
 
-    _attr_name = "temp_max"
+    _attr_name = "nibeopt temp_max"
     _attr_icon = "mdi:thermometer-high"
     _attr_native_min_value = 16.0
     _attr_native_max_value = 26.0
@@ -100,7 +101,7 @@ class NibeoptTempMaxNumber(NibeoptBaseNumber):
 class NibeoptDhwChargeStartNumber(NibeoptBaseNumber):
     """The tank temperature at which the machine starts a charge."""
 
-    _attr_name = "dhw_charge_start"
+    _attr_name = "nibeopt dhw_charge_start"
     _attr_icon = "mdi:water-boiler"
     _attr_native_min_value = 30.0
     _attr_native_max_value = 55.0

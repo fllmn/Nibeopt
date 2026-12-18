@@ -29,13 +29,14 @@ async def async_setup_entry(
 class NibeoptHoldingBinarySensor(CoordinatorEntity, BinarySensorEntity):
     """On when the controller is deliberately not writing."""
 
-    _attr_has_entity_name = True
-    _attr_name = "holding"
+    _attr_has_entity_name = False
+    _attr_name = "nibeopt holding"
     _attr_icon = "mdi:hand-back-right-outline"
 
     def __init__(self, coordinator: NibeoptCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_name.replace(' ', '_')}"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",

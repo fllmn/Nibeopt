@@ -47,11 +47,12 @@ async def async_setup_entry(
 class NibeoptBaseSensor(CoordinatorEntity, SensorEntity):
     """Base class for nibeopt sensors."""
 
-    _attr_has_entity_name = True
+    _attr_has_entity_name = False
 
     def __init__(self, coordinator: NibeoptCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_name.replace(' ', '_')}"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": "nibeopt",
@@ -67,7 +68,7 @@ class NibeoptBaseSensor(CoordinatorEntity, SensorEntity):
 class NibeoptPlanSensor(NibeoptBaseSensor):
     """The offset the plan wants now, with the full plan as attributes."""
 
-    _attr_name = "plan"
+    _attr_name = "nibeopt plan"
     _attr_icon = "mdi:chart-timeline-variant"
 
     @property
@@ -122,7 +123,7 @@ class NibeoptPlanSensor(NibeoptBaseSensor):
 class NibeoptCurveOffsetSensor(NibeoptBaseSensor):
     """The offset actually commanded (the durable record)."""
 
-    _attr_name = "curve_offset"
+    _attr_name = "nibeopt curve_offset"
     _attr_icon = "mdi:tune-vertical"
     _attr_native_unit_of_measurement = "step"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -135,7 +136,7 @@ class NibeoptCurveOffsetSensor(NibeoptBaseSensor):
 class NibeoptPredictedCostSensor(NibeoptBaseSensor):
     """Plan cost in SEK over the horizon."""
 
-    _attr_name = "predicted_cost"
+    _attr_name = "nibeopt predicted_cost"
     _attr_icon = "mdi:cash-clock"
     _attr_native_unit_of_measurement = "SEK"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -148,7 +149,7 @@ class NibeoptPredictedCostSensor(NibeoptBaseSensor):
 class NibeoptAdvisoriesSensor(NibeoptBaseSensor):
     """Count of advisories, with messages as an attribute."""
 
-    _attr_name = "advisories"
+    _attr_name = "nibeopt advisories"
     _attr_icon = "mdi:alert-circle-outline"
 
     @property
@@ -163,7 +164,7 @@ class NibeoptAdvisoriesSensor(NibeoptBaseSensor):
 class NibeoptCalibrationSensor(NibeoptBaseSensor):
     """The knob calibration: base and readings per step."""
 
-    _attr_name = "calibration"
+    _attr_name = "nibeopt calibration"
     _attr_icon = "mdi:tune"
 
     @property
@@ -185,7 +186,7 @@ class NibeoptCalibrationSensor(NibeoptBaseSensor):
 class NibeoptTankSensor(NibeoptBaseSensor):
     """Hot water temperature from the panel."""
 
-    _attr_name = "tank_c"
+    _attr_name = "nibeopt tank_c"
     _attr_icon = "mdi:water-thermometer"
     _attr_native_unit_of_measurement = "°C"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -206,7 +207,7 @@ class NibeoptTankSensor(NibeoptBaseSensor):
 class NibeoptDhwEtaSensor(NibeoptBaseSensor):
     """Hot water charge forecast."""
 
-    _attr_name = "dhw_eta"
+    _attr_name = "nibeopt dhw_eta"
     _attr_icon = "mdi:water-boiler"
 
     @property
@@ -221,7 +222,7 @@ class NibeoptDhwEtaSensor(NibeoptBaseSensor):
 class NibeoptArbitrageSensor(NibeoptBaseSensor):
     """The day's achieved arbitrage in SEK/kWh."""
 
-    _attr_name = "arbitrage"
+    _attr_name = "nibeopt arbitrage"
     _attr_icon = "mdi:scale-balance"
     _attr_native_unit_of_measurement = "SEK/kWh"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -238,7 +239,7 @@ class NibeoptArbitrageSensor(NibeoptBaseSensor):
 class NibeoptArbitrage24hSensor(NibeoptBaseSensor):
     """Rolling 24h arbitrage with the series the dashboard plots."""
 
-    _attr_name = "arbitrage_24h"
+    _attr_name = "nibeopt arbitrage_24h"
     _attr_icon = "mdi:chart-waterfall"
     _attr_native_unit_of_measurement = "SEK/kWh"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -255,7 +256,7 @@ class NibeoptArbitrage24hSensor(NibeoptBaseSensor):
 class NibeoptArbRowsSensor(NibeoptBaseSensor):
     """The arbitrage ledger: count of stretches kept."""
 
-    _attr_name = "arb_rows"
+    _attr_name = "nibeopt arb_rows"
     _attr_icon = "mdi:database-clock"
     _attr_native_unit_of_measurement = "stretches"
 
@@ -271,7 +272,7 @@ class NibeoptArbRowsSensor(NibeoptBaseSensor):
 class NibeoptRuntimeHSensor(NibeoptBaseSensor):
     """Compressor hours so far today."""
 
-    _attr_name = "runtime_h"
+    _attr_name = "nibeopt runtime_h"
     _attr_icon = "mdi:timer-outline"
     _attr_native_unit_of_measurement = "h"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -288,7 +289,7 @@ class NibeoptRuntimeHSensor(NibeoptBaseSensor):
 class NibeoptHoldBiasSensor(NibeoptBaseSensor):
     """The slow correction to the hold, in steps."""
 
-    _attr_name = "hold_bias"
+    _attr_name = "nibeopt hold_bias"
     _attr_icon = "mdi:trending-up"
     _attr_native_unit_of_measurement = "step"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -301,7 +302,7 @@ class NibeoptHoldBiasSensor(NibeoptBaseSensor):
 class NibeoptStretchSensor(NibeoptBaseSensor):
     """The offset currently held and what the room has done with it."""
 
-    _attr_name = "stretch"
+    _attr_name = "nibeopt stretch"
     _attr_icon = "mdi:timer-sand"
     _attr_native_unit_of_measurement = "h"
 
@@ -321,7 +322,7 @@ class NibeoptStretchSensor(NibeoptBaseSensor):
 class NibeoptStretchLastSensor(NibeoptBaseSensor):
     """The last held offset that finished."""
 
-    _attr_name = "stretch_last"
+    _attr_name = "nibeopt stretch_last"
     _attr_icon = "mdi:history"
     _attr_native_unit_of_measurement = "h"
 

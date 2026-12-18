@@ -152,7 +152,7 @@ class NibeoptCoordinator(DataUpdateCoordinator):
         self._tick_clock: datetime | None = None
 
         # --- Listeners (registered in async_setup) ---
-        self._listeners: list[callback] = []
+        self._state_listener_unsubs: list = []
 
         # --- Results ---
         self.data: dict[str, Any] = self._empty_data()
@@ -249,7 +249,7 @@ class NibeoptCoordinator(DataUpdateCoordinator):
         # Compressor transitions — bank arbitrage stretches
         compressor = self.config.get(CONF_COMPRESSOR_ENTITY)
         if compressor:
-            self._listeners.append(
+            self._state_listener_unsubs.append(
                 async_track_state_change_event(
                     self.hass, [compressor], self._handle_compressor_change
                 )
@@ -258,7 +258,7 @@ class NibeoptCoordinator(DataUpdateCoordinator):
         # Price changes — throttled re-tick
         price = self.config.get(CONF_PRICE_ENTITY)
         if price:
-            self._listeners.append(
+            self._state_listener_unsubs.append(
                 async_track_state_change_event(
                     self.hass, [price], self._handle_price_change
                 )
@@ -272,14 +272,14 @@ class NibeoptCoordinator(DataUpdateCoordinator):
             ] if e
         ]
         if panel_entities:
-            self._listeners.append(
+            self._state_listener_unsubs.append(
                 async_track_state_change_event(
                     self.hass, panel_entities, self._handle_panel_change
                 )
             )
 
         # Minute tick — publish tank forecast
-        self._listeners.append(
+        self._state_listener_unsubs.append(
             async_track_time_interval(
                 self.hass, self._handle_minute, MINUTE_INTERVAL
             )
@@ -287,9 +287,9 @@ class NibeoptCoordinator(DataUpdateCoordinator):
 
     def async_shutdown(self) -> None:
         """Remove all listeners. Called from async_unload_entry."""
-        for remove in self._listeners:
+        for remove in self._state_listener_unsubs:
             remove()
-        self._listeners.clear()
+        self._state_listener_unsubs.clear()
 
     # ------------------------------------------------------------------
     # Entity reading helpers
