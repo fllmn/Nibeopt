@@ -203,6 +203,7 @@ class NibeoptCoordinator(DataUpdateCoordinator):
     async def async_setup(self) -> None:
         """Load persisted state and register listeners. Called from __init__.py."""
         await self._load_persisted()
+        await self._load_arb_ledger()
         self._register_listeners()
 
     async def _load_persisted(self) -> None:
@@ -534,31 +535,45 @@ class NibeoptCoordinator(DataUpdateCoordinator):
         """Path to the arbitrage ledger file."""
         return self.hass.config.path(ARB_ROWS_FILENAME)
 
-    def _arb_rows(self) -> list:
-        """Read the arbitrage ledger, cached in memory."""
-        if self._arb_ledger is None:
-            rows: list = []
+    async def _load_arb_ledger(self) -> None:
+        """Load the arbitrage ledger from disk. Called from async_setup."""
+        def _read() -> list:
             try:
                 with open(self._arb_rows_path(), "r") as f:
-                    rows = json.loads(f.read())
+                    return json.loads(f.read())
             except (FileNotFoundError, json.JSONDecodeError, OSError):
-                rows = []
-            self._arb_ledger = rows if isinstance(rows, list) else []
+                return []
+        
+        rows = await self.hass.async_add_executor_job(_read)
+        self._arb_ledger = rows if isinstance(rows, list) else []
+
+    def _arb_rows(self) -> list:
+        """Read the arbitrage ledger from memory cache.
+
+        The file is loaded once in async_setup via the executor; this method
+        only reads the in-memory cache, so it never blocks the event loop.
+        """
+        if self._arb_ledger is None:
+            self._arb_ledger = []
         return list(self._arb_ledger)
 
     def _arb_rows_save(self, rows: list, now_s: float) -> list:
-        """Save the arbitrage ledger atomically."""
+        """Save the arbitrage ledger. File write is scheduled in the executor."""
         kept = core.prune_stretches(rows, now_s, DEFAULT_ARB_WINDOW_H + 2.0)
         self._arb_ledger = kept
         path = self._arb_rows_path()
-        tmp = path + ".tmp"
-        try:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(tmp, "w") as f:
-                f.write(json.dumps(kept))
-            os.replace(tmp, path)
-        except OSError as err:
-            _LOGGER.warning("nibeopt: could not write arb ledger: %s", err)
+        
+        def _write() -> None:
+            tmp = path + ".tmp"
+            try:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(tmp, "w") as f:
+                    f.write(json.dumps(kept))
+                os.replace(tmp, path)
+            except OSError as err:
+                _LOGGER.warning("nibeopt: could not write arb ledger: %s", err)
+        
+        self.hass.async_add_executor_job(_write)
         return kept
 
     def _arb_accumulator(self) -> tuple[str, core.Arbitrage]:
