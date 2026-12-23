@@ -532,8 +532,13 @@ class NibeoptCoordinator(DataUpdateCoordinator):
     # ------------------------------------------------------------------
 
     def _arb_rows_path(self) -> str:
-        """Path to the arbitrage ledger file."""
-        return self.hass.config.path(ARB_ROWS_FILENAME)
+        """Path to the arbitrage ledger file.
+
+        Uses the pyscript directory for compatibility with the original
+        pyscript app's data file, so existing measurement history is
+        preserved across the migration.
+        """
+        return self.hass.config.path("pyscript", ARB_ROWS_FILENAME)
 
     async def _load_arb_ledger(self) -> None:
         """Load the arbitrage ledger from disk. Called from async_setup."""
